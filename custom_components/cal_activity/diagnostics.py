@@ -9,9 +9,32 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .activity import ActivitySensorCoordinator, event_is_active, event_is_today
-from .const import CONF_FILTER, CONF_NAME, CONF_PICTURE, DOMAIN
+from .const import (
+    CONF_DATE,
+    CONF_DATE_END,
+    CONF_FILTER,
+    CONF_NAME,
+    CONF_PERSON,
+    CONF_PICTURE,
+    CONF_SOURCES,
+    CONF_TARGET_CALENDAR,
+    DOMAIN,
+)
 
-TO_REDACT = {CONF_NAME, CONF_PICTURE, CONF_FILTER}
+# Personal data: names, birth dates, which person a sensor is about, and
+# calendar entity ids (which can contain an account e-mail, e.g. a Google
+# calendar). Their presence still shows as "**REDACTED**", which is what
+# a bug report needs.
+TO_REDACT = {
+    CONF_NAME,
+    CONF_PICTURE,
+    CONF_FILTER,
+    CONF_PERSON,
+    CONF_DATE,
+    CONF_DATE_END,
+    CONF_SOURCES,
+    CONF_TARGET_CALENDAR,
+}
 
 
 async def async_get_config_entry_diagnostics(
@@ -42,7 +65,8 @@ async def async_get_config_entry_diagnostics(
         "last_update_success": coordinator.last_update_success,
         "last_exception": repr(coordinator.last_exception) if coordinator.last_exception else None,
         "update_interval": str(coordinator.update_interval),
-        "failed_sources": failed,
+        # Only a count - the entity ids themselves can contain an e-mail.
+        "failed_source_count": len(failed),
         "event_count": len(events),
         "active_event_count": sum(1 for e in events if event_is_active(e, now)),
         "today_event_count": sum(1 for e in events if event_is_today(e, now)),
