@@ -28,6 +28,14 @@ class CalActivityPanel extends HTMLElement {
     }
   }
 
+  // HA sätter `narrow` på panelen på smal skärm (mobil) - då döljs
+  // sidomenyn och panelen måste själv visa ☰-knappen för att öppna den,
+  // samma som Family Planner-panelen.
+  set narrow(narrow) {
+    this._narrow = !!narrow;
+    this.toggleAttribute("narrow", this._narrow);
+  }
+
   get hass() {
     return this._hass;
   }
@@ -39,6 +47,10 @@ class CalActivityPanel extends HTMLElement {
           max-width: 960px; margin: 0 auto;
           font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
         *, *::before, *::after { box-sizing: border-box; }
+        .menu-btn { display: none; background: none; border: none; padding: 4px; margin-left: -4px;
+          cursor: pointer; color: var(--primary-text-color); align-items: center; }
+        .menu-btn ha-icon { --mdc-icon-size: 24px; color: var(--primary-text-color); }
+        :host([narrow]) .menu-btn { display: inline-flex; }
         h1 { font-size: 24px; font-weight: 400; color: var(--primary-text-color); margin: 4px 0 4px 0;
           display: flex; align-items: center; gap: 10px; }
         h1 ha-icon { --mdc-icon-size: 28px; color: var(--primary-color); }
@@ -113,10 +125,13 @@ class CalActivityPanel extends HTMLElement {
         .cc-log-row:last-child { border-bottom: none; }
         .cc-log-time { color: var(--secondary-text-color); flex-shrink: 0; white-space: nowrap; }
       </style>
-      <h1><ha-icon icon="mdi:motion-sensor"></ha-icon>Cal Activity Sensors</h1>
+      <h1><button class="menu-btn" id="menu-btn" title="Meny" aria-label="Meny"><ha-icon icon="mdi:menu"></ha-icon></button><ha-icon icon="mdi:motion-sensor"></ha-icon>Cal Activity Sensors</h1>
       <p class="subtitle">Skapar en binary_sensor (på/av) för ett filtrerat urval av kalenderaktiviteter, eller för en nedräkning (dagar kvar) till ett fast datum eller kalenderevent, t.ex. födelsedagar, jubileum eller en resa - med händelsetitel/nästa datum/dagar kvar som attribut.</p>
       <div id="root">Laddar…</div>
     `;
+    this.shadowRoot.getElementById("menu-btn").addEventListener("click", () => {
+      this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
+    });
     await this._reload();
   }
 
