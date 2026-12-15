@@ -43,25 +43,17 @@ class CalActivityPanel extends HTMLElement {
   async _boot() {
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; box-sizing: border-box; min-height: 100%; padding: 16px;
-          max-width: 960px; margin: 0 auto;
+        :host { display: block; box-sizing: border-box; min-height: 100%;
+          background: var(--primary-background-color); color: var(--primary-text-color);
           font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
         *, *::before, *::after { box-sizing: border-box; }
-        .menu-btn { display: none; background: none; border: none; padding: 4px; margin-left: -4px;
-          cursor: pointer; color: var(--primary-text-color); align-items: center; }
-        .menu-btn ha-icon { --mdc-icon-size: 24px; color: var(--primary-text-color); }
-        :host([narrow]) .menu-btn { display: inline-flex; }
-        h1 { font-size: 24px; font-weight: 400; color: var(--primary-text-color); margin: 4px 0 4px 0;
-          display: flex; align-items: center; gap: 10px; }
-        h1 ha-icon { --mdc-icon-size: 28px; color: var(--primary-color); }
-        p.subtitle { color: var(--secondary-text-color); margin-top: 0; margin-bottom: 20px; }
-        .cc-grouptabs { display: flex; gap: 8px; margin-bottom: 12px;
+        .cc-grouptabs { display: flex; gap: 4px; margin-bottom: 16px;
           border-bottom: 1px solid var(--divider-color, #ccc); }
-        .cc-grouptab { display: flex; align-items: center; gap: 6px; padding: 8px 4px; cursor: pointer;
+        .cc-grouptab { display: flex; align-items: center; gap: 6px; padding: 10px 18px; cursor: pointer;
           background: transparent; border: none; border-bottom: 2px solid transparent;
           font-size: 14px; font-weight: 500; color: var(--secondary-text-color); }
         .cc-grouptab.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
-        .cc-grouptab ha-icon { --mdc-icon-size: 18px; }
+        .cc-grouptab ha-icon { --mdc-icon-size: 20px; }
         .cc-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
         .cc-subtab { display: flex; align-items: center; gap: 6px; padding: 6px 14px; cursor: pointer;
           background: var(--secondary-background-color, #eee); border: 1px solid transparent; border-radius: 999px;
@@ -124,10 +116,64 @@ class CalActivityPanel extends HTMLElement {
           border-bottom: 1px solid var(--divider-color, #eee); }
         .cc-log-row:last-child { border-bottom: none; }
         .cc-log-time { color: var(--secondary-text-color); flex-shrink: 0; white-space: nowrap; }
+
+        /* ---- Gemensam stil för Cebbas-panelerna (Cal Combiner, Cal Activity,
+           Family Todo) - håll i synk mellan filerna. ---- */
+        .app-toolbar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 8px;
+          height: var(--header-height, 56px); padding: 0 12px;
+          background: var(--app-header-background-color, var(--primary-color));
+          color: var(--app-header-text-color, var(--text-primary-color, #fff));
+          border-bottom: var(--app-header-border-bottom, none); }
+        .app-toolbar .menu-btn { display: none; background: none; border: none; padding: 8px; margin: 0;
+          border-radius: 50%; cursor: pointer; color: inherit; align-items: center; justify-content: center; }
+        .app-toolbar .menu-btn:hover { background: rgba(127,127,127,0.18); }
+        .app-toolbar .menu-btn ha-icon { --mdc-icon-size: 24px; color: inherit; }
+        :host([narrow]) .app-toolbar .menu-btn { display: inline-flex; }
+        .app-toolbar-title { flex: 1; min-width: 0; font-size: 20px; font-weight: 400; margin-left: 4px;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .page { max-width: 960px; margin: 0 auto; padding: 16px 16px 48px; }
+        .page-intro { display: flex; align-items: center; gap: 14px; margin: 4px 0 20px;
+          color: var(--secondary-text-color); font-size: 14px; line-height: 1.45; }
+        .page-intro-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+          width: 48px; height: 48px; border-radius: 14px; color: var(--primary-color);
+          background: rgba(3,169,244,0.12);
+          background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+        .page-intro-icon ha-icon { --mdc-icon-size: 26px; }
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"],
+        input[type="password"], input[type="url"], select, textarea {
+          min-height: 40px; border-radius: 8px; padding: 8px 12px; font-family: inherit;
+          border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color);
+          color: var(--primary-text-color); transition: border-color .15s, box-shadow .15s; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-color);
+          box-shadow: 0 0 0 2px rgba(3,169,244,0.25);
+          box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 28%, transparent); }
+        input::placeholder, textarea::placeholder { color: var(--secondary-text-color); opacity: .8; }
+        input[type="checkbox"] { accent-color: var(--primary-color); }
+        button:not([class]), button.secondary, button.danger {
+          display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+          min-height: 36px; padding: 8px 18px; border-radius: 18px; font-family: inherit;
+          font-size: 14px; font-weight: 500; letter-spacing: .01em; transition: filter .15s, background .15s; }
+        button:not([class]):hover:not(:disabled), button.danger:hover:not(:disabled) { filter: brightness(1.08); }
+        button.secondary:hover:not(:disabled) { background: rgba(3,169,244,0.08);
+          background: color-mix(in srgb, var(--primary-color) 10%, transparent); }
+        button.danger { background: transparent; color: var(--error-color, #db4437);
+          border: 1px solid var(--error-color, #db4437); }
+        button.danger:hover:not(:disabled) { filter: none; background: rgba(219,68,55,0.08); }
+        button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .cc-card { border-radius: var(--ha-card-border-radius, 12px);
+          border: 1px solid var(--ha-card-border-color, var(--divider-color, #e0e0e0));
+          box-shadow: var(--ha-card-box-shadow, none); padding: 16px 16px 12px; }
+        .cc-card.cc-new-card { border: 2px dashed var(--divider-color, #ccc); box-shadow: none; background: transparent; }
+        .cc-subtab { transition: background .15s, color .15s; }
+        .cc-subtab:not(.active):hover { filter: brightness(0.96); }
+        .cc-actions button.danger { margin-left: auto; }
+        .cc-chip { border: 1px solid var(--divider-color, transparent); }
       </style>
-      <h1><button class="menu-btn" id="menu-btn" title="Meny" aria-label="Meny"><ha-icon icon="mdi:menu"></ha-icon></button><ha-icon icon="mdi:motion-sensor"></ha-icon>Cal Activity Sensors</h1>
-      <p class="subtitle">Skapar en binary_sensor (på/av) för ett filtrerat urval av kalenderaktiviteter, eller för en nedräkning (dagar kvar) till ett fast datum eller kalenderevent, t.ex. födelsedagar, jubileum eller en resa - med händelsetitel/nästa datum/dagar kvar som attribut.</p>
+      <div class="app-toolbar"><button class="menu-btn" id="menu-btn" title="Meny" aria-label="Meny"><ha-icon icon="mdi:menu"></ha-icon></button><div class="app-toolbar-title">Cal Activity Sensors</div></div>
+      <div class="page">
+      <p class="page-intro"><span class="page-intro-icon"><ha-icon icon="mdi:motion-sensor"></ha-icon></span><span>Sensorer som slår på när en kalenderaktivitet pågår, eller räknar ner dagar till födelsedagar, jubileum och resor.</span></p>
       <div id="root">Laddar…</div>
+      </div>
     `;
     this.shadowRoot.getElementById("menu-btn").addEventListener("click", () => {
       this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
@@ -239,7 +285,7 @@ class CalActivityPanel extends HTMLElement {
     const newBtn = document.createElement("button");
     newBtn.type = "button";
     newBtn.className = "cc-subtab cc-subtab-new" + (activeKey === "__new__" ? " active" : "");
-    newBtn.innerHTML = `<ha-icon icon="mdi:plus"></ha-icon>`;
+    newBtn.innerHTML = `<ha-icon icon="mdi:plus"></ha-icon>Ny`;
     newBtn.onclick = () => onSelect("__new__");
     bar.appendChild(newBtn);
     return bar;
